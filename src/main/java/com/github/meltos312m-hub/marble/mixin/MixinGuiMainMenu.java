@@ -1,4 +1,4 @@
-package com.github.meltos312m-hub.marble.mixin;
+package com.github.meltos312m_hub.marble.mixin;
 
 import net.minecraft.client.gui.GuiMainMenu;
 import org.spongepowered.asm.mixin.Mixin;
