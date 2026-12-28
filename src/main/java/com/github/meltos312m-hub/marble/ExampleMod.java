@@ -1,9 +1,11 @@
 package com.github.meltos312m_hub.marble;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -15,7 +17,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-@Mod(modid = "asmrkeys", name = "AsmrKeys Pojav", version = "1.0", clientSideOnly = true)
+@Mod(modid = "asmrkeys", name = "Marble", version = "1.3", clientSideOnly = true)
 public class ExampleMod {
 
     private final List<Long> leftClicks = new ArrayList<Long>();
@@ -25,10 +27,24 @@ public class ExampleMod {
     private boolean wasAttackDown = false;
     private boolean wasUseDown = false;
     private final boolean[] wasKeyDown = new boolean[15];
+    private long lastMouseSoundTime = 0L;
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onMouseEvent(MouseEvent event) {
+        if (!event.buttonstate) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.thePlayer == null || mc.currentScreen != null) return;
+
+        if (event.button == 0) {
+            registerLeftClick(mc);
+        } else if (event.button == 1) {
+            registerRightClick(mc);
+        }
     }
 
     @SubscribeEvent
@@ -39,21 +55,18 @@ public class ExampleMod {
         if (mc == null || mc.thePlayer == null || mc.currentScreen != null) return;
 
         long now = System.currentTimeMillis();
-
         cleanOldClicks(leftClicks, now);
         cleanOldClicks(rightClicks, now);
 
         boolean attackDown = mc.gameSettings.keyBindAttack.isKeyDown();
-        if (attackDown && !wasAttackDown) {
-            leftClicks.add(now);
-            playMouseSound(mc, leftClicks.size());
+        if (attackDown && !wasAttackDown && (now - lastMouseSoundTime > 20L)) {
+            registerLeftClick(mc);
         }
         wasAttackDown = attackDown;
 
         boolean useDown = mc.gameSettings.keyBindUseItem.isKeyDown();
-        if (useDown && !wasUseDown) {
-            rightClicks.add(now);
-            playMouseSound(mc, rightClicks.size());
+        if (useDown && !wasUseDown && (now - lastMouseSoundTime > 20L)) {
+            registerRightClick(mc);
         }
         wasUseDown = useDown;
 
@@ -84,6 +97,22 @@ public class ExampleMod {
         }
     }
 
+    private void registerLeftClick(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        lastMouseSoundTime = now;
+        cleanOldClicks(leftClicks, now);
+        leftClicks.add(now);
+        playMouseSound(mc, leftClicks.size());
+    }
+
+    private void registerRightClick(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        lastMouseSoundTime = now;
+        cleanOldClicks(rightClicks, now);
+        rightClicks.add(now);
+        playMouseSound(mc, rightClicks.size());
+    }
+
     private void cleanOldClicks(List<Long> clicks, long now) {
         Iterator<Long> it = clicks.iterator();
         while (it.hasNext()) {
@@ -108,16 +137,28 @@ public class ExampleMod {
             pitch = 0.96f + (random.nextFloat() * 0.08f);
         }
 
-        mc.getSoundHandler().playSound(
-                PositionedSoundRecord.create(new ResourceLocation(soundName), pitch)
-        );
+        playDirectSound(mc, soundName, 1.2f, pitch);
     }
 
     private void playKeySound(Minecraft mc) {
         float pitch = 0.95f + (random.nextFloat() * 0.10f);
-        mc.getSoundHandler().playSound(
-                PositionedSoundRecord.create(new ResourceLocation("asmrkeys:key"), pitch)
+        playDirectSound(mc, "asmrkeys:key", 0.9f, pitch);
+    }
+
+    private void playDirectSound(Minecraft mc, String soundName, float volume, float pitch) {
+        PositionedSoundRecord sound = new PositionedSoundRecord(
+                new ResourceLocation(soundName),
+                volume,
+                pitch,
+                false,
+                0,
+                ISound.AttenuationType.NONE,
+                0.0f,
+                0.0f,
+                0.0f
         );
+        mc.getSoundHandler().playSound(sound);
     }
 }
+
 
