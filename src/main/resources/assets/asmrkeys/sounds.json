@@ -25,7 +25,9 @@
   "mouse.drag": {
     "category": "master",
     "sounds": [
-      "asmrkeys:mouse/normal1"
+      "asmrkeys:mouse/drag1"
     ]
   }
 }
+
+      
