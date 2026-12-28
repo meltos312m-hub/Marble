@@ -1,0 +1,31 @@
+{
+  "key": {
+    "category": "master",
+    "sounds": [
+      "asmrkeys:keys/key1",
+      "asmrkeys:keys/key2",
+      "asmrkeys:keys/key3",
+      "asmrkeys:keys/key4",
+      "asmrkeys:keys/key5",
+      "asmrkeys:keys/key6"
+    ]
+  },
+  "mouse.normal": {
+    "category": "master",
+    "sounds": [
+      "asmrkeys:mouse/normal1"
+    ]
+  },
+  "mouse.butterfly": {
+    "category": "master",
+    "sounds": [
+      "asmrkeys:mouse/normal1"
+    ]
+  },
+  "mouse.drag": {
+    "category": "master",
+    "sounds": [
+      "asmrkeys:mouse/normal1"
+    ]
+  }
+}
