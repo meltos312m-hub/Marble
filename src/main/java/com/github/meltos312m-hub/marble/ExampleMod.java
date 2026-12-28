@@ -1,7 +1,6 @@
-package com.github.meltos312m_hub.marble;
+ package com.github.meltos312m_hub.marble;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ResourceLocation;
@@ -137,28 +136,17 @@ public class ExampleMod {
             pitch = 0.96f + (random.nextFloat() * 0.08f);
         }
 
-        playDirectSound(mc, soundName, 1.2f, pitch);
+        mc.getSoundHandler().playSound(
+                PositionedSoundRecord.create(new ResourceLocation(soundName), pitch)
+        );
     }
 
     private void playKeySound(Minecraft mc) {
         float pitch = 0.95f + (random.nextFloat() * 0.10f);
-        playDirectSound(mc, "asmrkeys:key", 0.9f, pitch);
-    }
-
-    private void playDirectSound(Minecraft mc, String soundName, float volume, float pitch) {
-        PositionedSoundRecord sound = new PositionedSoundRecord(
-                new ResourceLocation(soundName),
-                volume,
-                pitch,
-                false,
-                0,
-                ISound.AttenuationType.NONE,
-                0.0f,
-                0.0f,
-                0.0f
+        mc.getSoundHandler().playSound(
+                PositionedSoundRecord.create(new ResourceLocation("asmrkeys:key"), pitch)
         );
-        mc.getSoundHandler().playSound(sound);
     }
 }
 
-
+            
