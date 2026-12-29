@@ -1,16 +1,18 @@
- package com.github.meltos312m_hub.marble;
+package com.github.meltos312m_hub.marble;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -23,7 +25,7 @@ import java.util.Random;
 @Mod(
         modid = "asmrkeys",
         name = "Marble",
-        version = "1.5",
+        version = "1.6",
         clientSideOnly = true,
         guiFactory = "com.github.meltos312m_hub.marble.MarbleGuiFactory"
 )
@@ -46,7 +48,7 @@ public class ExampleMod {
     private long lastDragSoundTime = 0L;
 
     @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public void init(FMLPreInitializationEvent event) {
         config = new Configuration(new File(event.getModConfigurationDirectory(), "marble.cfg"));
         syncConfig();
     }
@@ -85,6 +87,22 @@ public class ExampleMod {
         }
     }
 
+    // Добавляем кнопку "Marble" прямо в меню паузы (Esc)
+    @SubscribeEvent
+    public void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
+        if (event.gui instanceof GuiIngameMenu) {
+            event.buttonList.add(new GuiButton(9876, event.gui.width / 2 + 104, event.gui.height / 4 + 24, 55, 20, "Marble"));
+        }
+    }
+
+    // Открываем настройки громкости при нажатии на кнопку "Marble"
+    @SubscribeEvent
+    public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Post event) {
+        if (event.gui instanceof GuiIngameMenu && event.button.id == 9876) {
+            Minecraft.getMinecraft().displayGuiScreen(new MarbleGuiFactory.MarbleConfigGui(event.gui));
+        }
+    }
+
     @SubscribeEvent
     public void onMouseEvent(MouseEvent event) {
         if (!event.buttonstate) return;
@@ -109,7 +127,6 @@ public class ExampleMod {
         cleanOldClicks(leftClicks, now);
         cleanOldClicks(rightClicks, now);
 
-        // Резервный перехват только если MouseEvent не сработал (защита 150 мс убирает эхо на 1-2 CPS)
         boolean attackDown = mc.gameSettings.keyBindAttack.isKeyDown();
         if (attackDown && !wasAttackDown && (now - lastLeftTime > 150L)) {
             registerLeftClick(mc);
@@ -228,5 +245,3 @@ public class ExampleMod {
         );
     }
 }
-
-    
