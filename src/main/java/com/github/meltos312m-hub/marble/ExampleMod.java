@@ -13,6 +13,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -48,7 +49,7 @@ public class ExampleMod {
     private long lastDragSoundTime = 0L;
 
     @Mod.EventHandler
-    public void init(FMLPreInitializationEvent event) {
+    public void preInit(FMLPreInitializationEvent event) {
         config = new Configuration(new File(event.getModConfigurationDirectory(), "marble.cfg"));
         syncConfig();
     }
@@ -87,7 +88,6 @@ public class ExampleMod {
         }
     }
 
-    // Добавляем кнопку "Marble" прямо в меню паузы (Esc)
     @SubscribeEvent
     public void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
         if (event.gui instanceof GuiIngameMenu) {
@@ -95,7 +95,6 @@ public class ExampleMod {
         }
     }
 
-    // Открываем настройки громкости при нажатии на кнопку "Marble"
     @SubscribeEvent
     public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Post event) {
         if (event.gui instanceof GuiIngameMenu && event.button.id == 9876) {
@@ -236,12 +235,14 @@ public class ExampleMod {
 
     private void playWithVolume(Minecraft mc, String soundName, float volume, float pitch) {
         mc.getSoundHandler().playSound(
-                new PositionedSoundRecord(new ResourceLocation(soundName), volume, pitch, 0.0f, 0.0f, 0.0f) {
-                    @Override
-                    public AttenuationType getAttenuationType() {
-                        return AttenuationType.NONE;
-                    }
-                }
+                new CustomVolumeSound(new ResourceLocation(soundName), volume, pitch)
         );
+    }
+
+    public static class CustomVolumeSound extends PositionedSoundRecord {
+        public CustomVolumeSound(ResourceLocation soundResource, float volume, float pitch) {
+            super(soundResource, volume, pitch, 0.0f, 0.0f, 0.0f);
+            this.attenuationType = AttenuationType.NONE;
+        }
     }
 }
